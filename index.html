@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Шеф-памятка 🍲</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f5f5;
+      color: #111;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar {
+      width: 240px;
+      background: #ffffff;
+      border-right: 1px solid #eee;
+      padding: 20px 0;
+      overflow-y: auto;
+      position: fixed;
+      height: 100vh;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .sidebar-header {
+      padding: 0 16px 20px;
+      border-bottom: 1px solid #eee;
+      margin-bottom: 12px;
+    }
+
+    .sidebar-header h1 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #111;
+    }
+
+    .nav-section {
+      margin-bottom: 16px;
+    }
+
+    .nav-section-title {
+      padding: 0 16px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .nav-link {
+      display: block;
+      padding: 10px 16px;
+      text-decoration: none;
+      color: #666;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border-left: 2px solid transparent;
+      border: none;
+      background: none;
+      text-align: left;
+      width: 100%;
+    }
+
+    .nav-link:hover {
+      background: #f8f8f8;
+      color: #111;
+    }
+
+    .nav-link.active {
+      background: #f0f0f0;
+      color: #0070f3;
+      border-left-color: #0070f3;
+      font-weight: 500;
+    }
+
+    .main-content {
+      margin-left: 240px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .page {
+      display: none;
+      padding: 40px;
+    }
+
+    .page.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .page h1 {
+      font-size: 28px;
+      margin-bottom: 12px;
+      color: #111;
+    }
+
+    .page .subtitle {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      border: 1px solid #eee;
+      border-radius: 8px;
+      padding: 16px;
+      background: #fafafa;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: #0070f3;
+      background: #f0f7ff;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,112,243,0.1);
+    }
+
+    .card h3 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #111;
+    }
+
+    .card p {
+      font-size: 12px;
+      color: #666;
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+
+    .card-meta {
+      font-size: 11px;
+      color: #999;
+    }
+
+    .detail-view {
+      display: none;
+    }
+
+    .detail-content {
+      background: white;
+      border: 1px solid #eee;
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    .detail-content h2 {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: #111;
+    }
+
+    .detail-item {
+      background: #fafafa;
+      border: 1px solid #eee;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .detail-item h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #111;
+    }
+
+    .detail-item p {
+      font-size: 13px;
+      color: #666;
+      line-height: 1.6;
+      margin-bottom: 8px;
+    }
+
+    .recipe-text {
+      white-space: pre-line;
+      font-size: 12px;
+      color: #666;
+      line-height: 1.6;
+      background: white;
+      padding: 12px;
+      border-radius: 6px;
+      margin-top: 8px;
+    }
+
+    .back-btn {
+      display: inline-block;
+      padding: 8px 14px;
+      background: #f0f0f0;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 16px;
+      transition: all 0.15s ease;
+    }
+
+    .back-btn:hover {
+      background: #e0e0e0;
+      color: #111;
+    }
+
+    .footer {
+      padding: 20px 40px;
+      background: #fafafa;
+      border-top: 1px solid #eee;
+      font-size: 12px;
+      color: #777;
+      text-align: center;
+      margin-left: 240px;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        border-right: none;
+        border-bottom: 1px solid #eee;
+      }
+
+      .main-content {
+        margin-left: 0;
+      }
+
+      .footer {
+        margin-left: 0;
+      }
+
+      .page {
+        padding: 24px;
+      }
+
+      .card-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h1>🍲 Шеф-памятка</h1>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-title">Боулы & Система</div>
+      <button class="nav-link active" onclick="showPage('page1')">📖 Основной гайд</button>
+      <button class="nav-link" onclick="showPage('page2')">📋 Чек-листы</button>
+      <button class="nav-link" onclick="showPage('page3')">📺 Видео & кейсы</button>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-title">Соусы & Рецепты</div>
+      <button class="nav-link" onclick="showPage('page4')">🎨 Конструктор соусов</button>
+      <button class="nav-link" onclick="showPage('page5')">🎬 10 видео-рецептов</button>
+      <button class="nav-link" onclick="showPage('page6')">🛒 Что купить Озон</button>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <!-- PAGE 1: Основной гайд -->
+    <div id="page1" class="page active">
+      <h1>🍲 Основной гайд: Боулы в заморозку</h1>
+      <div class="subtitle">
+        Полная система батч-кукинга для семейного шефа: 3 рецепта рагу, матрица конструкции боула, быстрые соусы и идеи разнообразия.
+      </div>
+
+      <div id="page1-list" class="card-grid">
+        <div class="card" onclick="showDetail(1, 0)">
+          <h3>3 готовых рецепта рагу</h3>
+          <p>Томатное с линзой и грибами, баклажан-нут, белая фасоль. Каждое хранится 3 месяца в морозилке.</p>
+          <div class="card-meta">30-35 минут на готовку</div>
+        </div>
+        <div class="card" onclick="showDetail(1, 1)">
+          <h3>Матрица боула</h3>
+          <p>Основа → рагу → свежесть → хруст → соус. Лучше всего работает с 150g базы, 100g рагу, горсть топпингов.</p>
+          <div class="card-meta">5 слоёв структуры</div>
+        </div>
+        <div class="card" onclick="showDetail(1, 2)">
+          <h3>3 примера красивых боулов</h3>
+          <p>Классический, средиземноморский, азиатский стиль. С фото-примерами плейтинга и цветовыми контрастами.</p>
+          <div class="card-meta">Fine dining подход</div>
+        </div>
+      </div>
+
+      <div class="card-grid">
+        <div class="card" onclick="showDetail(1, 3)">
+          <h3>3 быстрых соуса</h3>
+          <p>Тахини-лимон, арахисовый, чеснок-зелень. Замораживаются в ледяных формах для удобства.</p>
+          <div class="card-meta">По 10-15 минут</div>
+        </div>
+        <div class="card" onclick="showDetail(1, 4)">
+          <h3>10 идей разнообразия</h3>
+          <p>Паста, суп, тако, сэндвич, салат, запечённые, крем-варианты и другие форматы одного рагу.</p>
+          <div class="card-meta">Не надоедает неделями</div>
+        </div>
+        <div class="card" onclick="showDetail(1, 5)">
+          <h3>План недели</h3>
+          <p>Как распределить рагу пн-пт с разными базами и тематиками, чтобы каждый день был разным.</p>
+          <div class="card-meta">Система ротации</div>
+        </div>
+      </div>
+
+      <div id="page1-detail" class="detail-view"></div>
+    </div>
+
+    <!-- PAGE 2: Чек-листы -->
+    <div id="page2" class="page">
+      <h1>📋 Чек-листы и системы</h1>
+      <div class="subtitle">
+        Практические инструменты для организации: покупки, оборудование, пошаговый график, контроль качества.
+      </div>
+
+      <div id="page2-list" class="card-grid">
+        <div class="card" onclick="showDetail(2, 0)">
+          <h3>Чек-лист покупок</h3>
+          <p>Все овощи, крупы, бобовые, масла, специи, что нужно на неделю батч-кукинга. Готовый список.</p>
+          <div class="card-meta">18 овощей + 8 круп + 10 специй</div>
+        </div>
+        <div class="card" onclick="showDetail(2, 1)">
+          <h3>Оборудование</h3>
+          <p>Кастрюли, контейнеры, ножи, ледяные формы, противни. Что обязательно, что приятно-но-не-критично.</p>
+          <div class="card-meta">Мини-тур по кухне</div>
+        </div>
+        <div class="card" onclick="showDetail(2, 2)">
+          <h3>График на воскресенье (по часам)</h3>
+          <p>12:00–13:00 варка баз, 13:00–14:15 готовка 3 рагу одновременно, 14:15–15:00 фасовка и организация.</p>
+          <div class="card-meta">3 часа точно</div>
+        </div>
+      </div>
+
+      <div class="card-grid">
+        <div class="card" onclick="showDetail(2, 3)">
+          <h3>Ежедневная сборка (5–10 минут)</h3>
+          <p>Пошагово: размораживание → разогрев → слои → топпинги → финиш. Готовые инструкции.</p>
+          <div class="card-meta">Памятка на холодильник</div>
+        </div>
+        <div class="card" onclick="showDetail(2, 4)">
+          <h3>Контроль качества</h3>
+          <p>Сроки хранения каждого компонента, признаки порчи, нестандартные ситуации (если закончилось рагу и т.д.).</p>
+          <div class="card-meta">Таблица хранения</div>
+        </div>
+        <div class="card" onclick="showDetail(2, 5)">
+          <h3>Система ротации на 3 месяца</h3>
+          <p>Месяц 1: помидор-лёгкое. Месяц 2: баклажан-средиземноморское. Месяц 3: белая фасоль-кремовое.</p>
+          <div class="card-meta">Неделя за неделей разные вкусы</div>
+        </div>
+      </div>
+
+      <div id="page2-detail" class="detail-view"></div>
+    </div>
+
+    <!-- PAGE 3: Видео и кейсы -->
+    <div id="page3" class="page">
+      <h1>📺 Видео-ресурсы и реальные кейсы</h1>
+      <div class="subtitle">
+        6 профессиональных YouTube-каналов, 6 реальных кейсов из жизни (от гостей до праздников), система ротации и метрики успеха.
+      </div>
+
+      <div id="page3-list" class="card-grid">
+        <div class="card" onclick="showDetail(3, 0)">
+          <h3>6 профессиональных каналов</h3>
+          <p>Veecoco, Love & Lemons, It Doesn't Taste Like Chicken, Oh My Veggies, Sedona Vegan, Rainbow Plant Life.</p>
+          <div class="card-meta">От базовых до fine dining</div>
+        </div>
+        <div class="card" onclick="showDetail(3, 1)">
+          <h3>6 реальных кейсов</h3>
+          <p>Понедельник (гостей 4 человека), вторник (ребёнок 7 лет), среда (работа до 8 вечера), четверг (праздник 15 человек), пятница (свежего нет), выходной (плейтинг-тренировка).</p>
+          <div class="card-meta">От спешки до праздников</div>
+        </div>
+        <div class="card" onclick="showDetail(3, 2)">
+          <h3>Система ротации</h3>
+          <p>По 4 недели каждый месяц с разными вкусовыми направлениями. Матрица с вариантами на каждый день.</p>
+          <div class="card-meta">3 месяца — 12 разных неделей</div>
+        </div>
+      </div>
+
+      <div class="card-grid">
+        <div class="card" onclick="showDetail(3, 3)">
+          <h3>Лайфхаки</h3>
+          <p>Текстурный контраст, замораживание соусов в формах, надписи на контейнерах, работа с микроволновкой, красивые боулы вдохновляют.</p>
+          <div class="card-meta">8 проверенных трюков</div>
+        </div>
+        <div class="card" onclick="showDetail(3, 4)">
+          <h3>Метрики успеха</h3>
+          <p>Чек-поинты на неделю 1, неделю 2–3, месяц 2 и месяц 3. Как понять, работает ли система для вас.</p>
+          <div class="card-meta">Отслеживание прогресса</div>
+        </div>
+        <div class="card" onclick="showDetail(3, 5)">
+          <h3>Инструкции для семьи</h3>
+          <p>Памятки на стикере в холодильник для партнёра, подростков, гостей. На одной странице всё нужное.</p>
+          <div class="card-meta">Печать и на холодильник</div>
+        </div>
+      </div>
+
+      <div id="page3-detail" class="detail-view"></div>
+    </div>
+
+    <!-- PAGE 4: Конструктор соусов -->
+    <div id="page4" class="page">
+      <h1>🎨 Конструктор соусов: 3 нажатия</h1>
+      <div class="subtitle">
+        Выберите по одному элементу из трёх колонок (кислое → жирное → вкус) и через 3 клика будет готов соус.
+      </div>
+
+      <div style="background: white; border: 1px solid #eee; border-radius: 8px; padding: 24px;">
+        <h2 style="font-size: 18px; margin-bottom: 16px;">1. Кислая часть</h2>
+        <p style="font-size: 12px; color: #666; margin-bottom: 12px;">Лимонный сок, уксусы, ягодное пюре, гранат, тамаринд — добавляет свежесть, балансирует жир и сладость.</p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 24px;">
+          <button class="sauce-btn" onclick="selectAcid(this)">Лимонный сок</button>
+          <button class="sauce-btn" onclick="selectAcid(this)">Яблочный уксус</button>
+          <button class="sauce-btn" onclick="selectAcid(this)">Бальзамический уксус</button>
+          <button class="sauce-btn" onclick="selectAcid(this)">Ягодное пюре</button>
+          <button class="sauce-btn" onclick="selectAcid(this)">Гранатовый сок</button>
+          <button class="sauce-btn" onclick="selectAcid(this)">Тамаринд</button>
+        </div>
+
+        <h2 style="font-size: 18px; margin-bottom: 16px;">2. Жирная часть</h2>
+        <p style="font-size: 12px; color: #666; margin-bottom: 12px;">Оливковое масло, кунжутное, арахисовое, тахини, урбечи, кокосовые сливки — дают тело, насыщенность.</p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 24px;">
+          <button class="sauce-btn" onclick="selectFat(this)">Оливковое масло</button>
+          <button class="sauce-btn" onclick="selectFat(this)">Кунжутное масло</button>
+          <button class="sauce-btn" onclick="selectFat(this)">Тахини</button>
+          <button class="sauce-btn" onclick="selectFat(this)">Ореховый урбеч</button>
+          <button class="sauce-btn" onclick="selectFat(this)">Паста из семечек</button>
+          <button class="sauce-btn" onclick="selectFat(this)">Кокосовые сливки</button>
+        </div>
+
+        <h2 style="font-size: 18px; margin-bottom: 16px;">3. Вкус и аромат</h2>
+        <p style="font-size: 12px; color: #666; margin-bottom: 12px;">Зелень, специи, фрукты, овощи, горчица, мёд, умами-акценты — характер соуса.</p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 24px;">
+          <button class="sauce-btn" onclick="selectFlavor(this)">Чеснок</button>
+          <button class="sauce-btn" onclick="selectFlavor(this)">Свежая зелень</button>
+          <button class="sauce-btn" onclick="selectFlavor(this)">Травы (базилик, орегано)</button>
+          <button class="sauce-btn" onclick="selectFlavor(this)">Пряные специи</button>
+          <button class="sauce-btn" onclick="selectFlavor(this)">Горчица</button>
+          <button class="sauce-btn" onclick="selectFlavor(this)">Мёд</button>
+          <button class="sauce-btn" onclick="selectFlavor(this)">Азиатский профиль</button>
+          <button class="sauce-btn" onclick="selectFlavor(this)">Фруктовый акцент</button>
+          <button class="sauce-btn" onclick="selectFlavor(this)">Каперсы / маслины</button>
+        </div>
+
+        <div id="sauce-result" style="background: #fffacd; border-left: 3px solid #ffc107; padding: 12px; border-radius: 4px; display: none;">
+          <strong>Готовый соус:</strong> <span id="sauce-text"></span><br>
+          <span style="font-size: 12px; color: #666;">Разбавляйте водой, пробуйте, корректируйте соль и кислоту.</span>
+        </div>
+      </div>
+
+      <style>
+        .sauce-btn {
+          border: 1px solid #ddd;
+          background: #fafafa;
+          padding: 8px 12px;
+          border-radius: 6px;
+          cursor: pointer;
+          font-size: 12px;
+          transition: all 0.15s ease;
+        }
+        .sauce-btn:hover {
+          background: #e3f2fd;
+          border-color: #0070f3;
+        }
+        .sauce-btn.selected {
+          background: #0070f3;
+          color: white;
+          border-color: #0070f3;
+        }
+      </style>
+    </div>
+
+    <!-- PAGE 5: 10 видео-рецептов -->
+    <div id="page5" class="page">
+      <h1>🎬 Памятка: 10 видео-рецептов</h1>
+      <div class="subtitle">
+        Боулы, супы, салаты, горячие блюда. Кликните на строку, чтобы увидеть полный рецепт.
+      </div>
+
+      <div style="background: white; border: 1px solid #eee; border-radius: 8px; padding: 24px; overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+          <tr>
+            <th style="text-align: left; padding: 10px; background: #f5f5f5; border-bottom: 1px solid #ddd; font-weight: 600;">Название видео</th>
+            <th style="text-align: left; padding: 10px; background: #f5f5f5; border-bottom: 1px solid #ddd; font-weight: 600;">Тип</th>
+            <th style="text-align: left; padding: 10px; background: #f5f5f5; border-bottom: 1px solid #ddd; font-weight: 600;">Ссылка</th>
+          </tr>
+          <tr style="cursor: pointer; border-bottom: 1px solid #eee;" onclick="showRecipe(0)">
+            <td style="padding: 10px;"><strong>Vegan Buddha Bowl – "Green" Bowl</strong></td>
+            <td style="padding: 10px;">Боул / Веган</td>
+            <td style="padding: 10px;"><a href="https://www.youtube.com/watch?v=qBiRO8QIkRU" target="_blank" onclick="event.stopPropagation();" style="color: #0070f3;">YT</a></td>
+          </tr>
+          <tr style="cursor: pointer; border-bottom: 1px solid #eee;" onclick="showRecipe(1)">
+            <td style="padding: 10px;"><strong>My Favorite Buddha Bowl</strong></td>
+            <td style="padding: 10px;">Боул / Веган</td>
+            <td style="padding: 10px;"><a href="https://www.noracooks.com/vegan-buddha-bowl/" target="_blank" onclick="event.stopPropagation();" style="color: #0070f3;">Ссылка</a></td>
+          </tr>
+          <tr style="cursor: pointer; border-bottom: 1px solid #eee;" onclick="showRecipe(2)">
+            <td style="padding: 10px;"><strong>Epic Buddha Bowl (5 recipes)</strong></td>
+            <td style="padding: 10px;">Боулы / Веган</td>
+            <td style="padding: 10px;"><a href="https://www.youtube.com/watch?v=w9mGmC_hDH0" target="_blank" onclick="event.stopPropagation();" style="color: #0070f3;">YT</a></td>
+          </tr>
+          <tr style="cursor: pointer; border-bottom: 1px solid #eee;" onclick="showRecipe(3)">
+            <td style="padding: 10px;"><strong>Best Buddha Bowl – Love & Lemons</strong></td>
+            <td style="padding: 10px;">Боул / Веган</td>
+            <td style="padding: 10px;"><a href="https://www.loveandlemons.com/buddha-bowl-recipe/" target="_blank" onclick="event.stopPropagation();" style="color: #0070f3;">Ссылка</a></td>
+          </tr>
+          <tr style="cursor: pointer; border-bottom: 1px solid #eee;" onclick="showRecipe(4)">
+            <td style="padding: 10px;"><strong>31+ Buddha Bowl Recipes</strong></td>
+            <td style="padding: 10px;">Боулы / Веган</td>
+            <td style="padding: 10px;"><a href="https://www.feastingathome.com/vegan-buddha-bowls/" target="_blank" onclick="event.stopPropagation();" style="color: #0070f3;">Ссылка</a></td>
+          </tr>
+          <tr style="cursor: pointer; border-bottom: 1px solid #eee;" onclick="showRecipe(5)">
+            <td style="padding: 10px;"><strong>Creamy Vegan Lentil Soup</strong></td>
+            <td style="padding: 10px;">Суп / Веган</td>
+            <td style="padding: 10px;"><a href="https://www.youtube.com/results?search_query=creamy+vegan+lentil+soup" target="_blank" onclick="event.stopPropagation();" style="color: #0070f3;">Поиск</a></td>
+          </tr>
+          <tr style="cursor: pointer; border-bottom: 1px solid #eee;" onclick="showRecipe(6)">
+            <td style="padding: 10px;"><strong>Mediterranean Chickpea Salad</strong></td>
+            <td style="padding: 10px;">Салат / Веган</td>
+            <td style="padding: 10px;"><a href="https://www.youtube.com/results?search_query=mediterranean+chickpea+salad+vegan" target="_blank" onclick="event.stopPropagation();" style="color: #0070f3;">Поиск</a></td>
+          </tr>
+          <tr style="cursor: pointer; border-bottom: 1px solid #eee;" onclick="showRecipe(7)">
+            <td style="padding: 10px;"><strong>Vegetarian Baked Eggplant with Tomato</strong></td>
+            <td style="padding: 10px;">Горячее / Вег</td>
+            <td style="padding: 10px;"><a href="https://www.youtube.com/results?search_query=vegetarian+baked+eggplant" target="_blank" onclick="event.stopPropagation();" style="color: #0070f3;">Поиск</a></td>
+          </tr>
+          <tr style="cursor: pointer; border-bottom: 1px solid #eee;" onclick="showRecipe(8)">
+            <td style="padding: 10px;"><strong>Easy Vegan One-Pot Pasta</strong></td>
+            <td style="padding: 10px;">Горячее / Веган</td>
+            <td style="padding: 10px;"><a href="https://www.youtube.com/results?search_query=easy+vegan+one+pot+pasta" target="_blank" onclick="event.stopPropagation();" style="color: #0070f3;">Поиск</a></td>
+          </tr>
+          <tr style="cursor: pointer;" onclick="showRecipe(9)">
+            <td style="padding: 10px;"><strong>Creamy Broccoli Cheddar Soup</strong></td>
+            <td style="padding: 10px;">Суп / Вег</td>
+            <td style="padding: 10px;"><a href="https://www.youtube.com/results?search_query=creamy+broccoli+cheddar+soup" target="_blank" onclick="event.stopPropagation();" style="color: #0070f3;">Поиск</a></td>
+          </tr>
+        </table>
+      </div>
+
+      <div id="page5-detail" class="detail-view"></div>
+    </div>
+
+    <!-- PAGE 6: ОЗОН -->
+    <div id="page6" class="page">
+      <h1>🛒 Что купить Озон</h1>
+      <div class="subtitle">
+        Веганские сыры и хлеб без дрожжей на ОЗОН. Доставка по России, быстро и удобно.
+      </div>
+
+      <h2 style="margin-top: 24px; margin-bottom: 16px; font-size: 18px;">Веганские сыры на ОЗОН</h2>
+      
+      <div class="card-grid">
+        <div class="card">
+          <h3>Вего (VEGO) Веган-сыры</h3>
+          <p><strong>Типы:</strong> Пармезан, Чеддер, Гауда, Моцарелла</p>
+          <p><strong>Доставка:</strong> По России</p>
+          <p style="font-size: 12px; color: #666;">Растительные сыры 100% без молока. Подходят для запекания, бутербродов и боулов. 350-400g упаковки.</p>
+          <a href="https://www.ozon.ru/category/produkty-pitaniya-rastitelnyy-syr/" target="_blank" style="font-size: 12px; color: #0070f3;">озон растительные сыры →</a>
+        </div>
+
+        <div class="card">
+          <h3>Тофу Сойка</h3>
+          <p><strong>Типы:</strong> классический, копчёный, томатный</p>
+          <p><strong>Доставка:</strong> По России</p>
+          <p style="font-size: 12px; color: #666;">Натуральный соевый сыр без ГМО. 200g, 500g, 1kg упаковки. Хороший выбор для рецептов.</p>
+          <a href="https://www.ozon.ru/category/syr-veganskiy/" target="_blank" style="font-size: 12px; color: #0070f3;">озон тофу сойка →</a>
+        </div>
+
+        <div class="card">
+          <h3>Green Idea (Зелёная идея)</h3>
+          <p><strong>Типы:</strong> Моцарелла растительная 200g</p>
+          <p><strong>Доставка:</strong> По России</p>
+          <p style="font-size: 12px; color: #666;">Веганская моцарелла для пиццы, боулов и закусок. Хорошо плавится.</p>
+          <a href="https://www.ozon.ru/category/produkty-pitaniya-rastitelnyy-syr/" target="_blank" style="font-size: 12px; color: #0070f3;">озон Green Idea →</a>
+        </div>
+      </div>
+
+      <h2 style="margin-top: 24px; margin-bottom: 16px; font-size: 18px;">Хлеб без дрожжей / длительная ферментация на ОЗОН</h2>
+
+      <div class="card-grid">
+        <div class="card">
+          <h3>Хлеб Бездрожжевой</h3>
+          <p><strong>Типы:</strong> цельнозерновой, с семенами, ржаной</p>
+          <p style="font-size: 12px; color: #666;">Хлеб на закваске без промышленных дрожжей. 200-500g. Полезный состав без добавок.</p>
+          <a href="https://www.ozon.ru/search/?text=хлеб+бездрожжевой&from_global=true" target="_blank" style="font-size: 12px; color: #0070f3;">озон хлеб бездрожжевой →</a>
+        </div>
+
+        <div class="card">
+          <h3>Хлеб Чёрный / Ржаной</h3>
+          <p><strong>Типы:</strong> Бородинский, ржаной, с семечками</p>
+          <p style="font-size: 12px; color: #666;">Хлеб на закваске, тёмный. Выбор производителей с минимумом дрожжей.</p>
+          <a href="https://www.ozon.ru/search/?text=хлеб+ржаной+бездрожжевой&from_global=true" target="_blank" style="font-size: 12px; color: #0070f3;">озон ржаной хлеб →</a>
+        </div>
+
+        <div class="card">
+          <h3>Хлеб Zorn & Sohn (немецкий)</h3>
+          <p><strong>Типы:</strong> Пумперникель, органический хлеб</p>
+          <p style="font-size: 12px; color: #666;">Немецкие хлебцы на закваске, без дрожжей. Премиум-качество, долгая ферментация.</p>
+          <a href="https://www.ozon.ru/search/?text=хлеб+немецкий+закваска&from_global=true" target="_blank" style="font-size: 12px; color: #0070f3;">озон германский хлеб →</a>
+        </div>
+      </div>
+
+      <div style="background: #fffacd; border-left: 3px solid #ffc107; padding: 16px; border-radius: 4px; margin-top: 24px;">
+        <p style="font-size: 12px; color: #333; margin: 0;"><strong>💡 Совет:</strong> На ОЗОН доступны одноразовые упаковки для пробы. Проверьте отзывы перед заказом — качество растительных сыров варьируется. Хлеб ищите по тегам "закваска" и "бездрожжевой".</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Полный гайд для шеф-повара 🍲 | Система батч-кукинга, конструктор соусов, видео-рецепты
+  </div>
+
+  <script>
+    const guideData = {
+      0: [
+        {
+          name: "Томатное с линзой и грибами",
+          desc: "Лёгкое, ароматное рагу с красной чечевицей, шампиньонами, помидорами и травами.",
+          recipe: "1. Обжарить лук, чеснок, морковь, сельдерей\n2. Добавить грибы, томатную пасту\n3. Добавить красную линзу, томаты, овощной бульон\n4. Варить 25-30 минут до готовности линзы\n5. Сезонить, остудить, заморозить"
+        },
+        {
+          name: "Баклажан-нут",
+          desc: "Средиземноморское, с копчёным паприкой, нутом и зеленью.",
+          recipe: "1. Куб баклажан, обжарить до мягкости\n2. Обжарить лук, добавить чеснок, специи (паприка, кумин)\n3. Добавить нут (консервированный), томаты\n4. Добавить помидоры, петрушку, базилик\n5. Варить 20-25 минут, заморозить"
+        },
+        {
+          name: "Белая фасоль-кремовое",
+          desc: "Нежное, с белой фасолью, луком-шалотом и мускатным орехом.",
+          recipe: "1. Обжарить шалот, чеснок, лук-порей\n2. Добавить морковь, сельдерей\n3. Добавить белую фасоль, овощной бульон\n4. Варить 15 минут\n5. Добавить растительные сливки, мускатный орех\n6. Варить ещё 5 минут, заморозить"
+        }
+      ],
+      1: [
+        {
+          name: "Слой 1: Основа (150g)",
+          desc: "Выбирайте один зерновой компонент",
+          recipe: "• Коричневый рис\n• Киноа\n• Гречка\n• Полба\n• Просо\nПри подаче: подогреть, слегка сбрызнуть маслом"
+        },
+        {
+          name: "Слой 2: Рагу (100g)",
+          desc: "Одно из трёх замороженных рагу",
+          recipe: "• Разморозить ночью\n• Разогреть на плите или в микроволне 2-3 минуты\n• Выложить поверх основы"
+        },
+        {
+          name: "Слой 3: Свежесть (50g)",
+          desc: "Овощи и зелень которые добавляют кислинку",
+          recipe: "• Помидоры (свежие дольки)\n• Огурец (кубики)\n• Красный лук (тонко нарезанный)\n• Свежая зелень (петрушка, кинза)\n• Микс листовой зелени"
+        },
+        {
+          name: "Слой 4: Хруст (30g)",
+          desc: "Текстурные элементы",
+          recipe: "• Орехи (миндаль, грецкий орех)\n• Семена (тыква, подсолнух, лён)\n• Гренки из цельнозернового хлеба\n• Кунжут\n• Кокосовая стружка"
+        },
+        {
+          name: "Слой 5: Соус (2-3 ст.л.)",
+          desc: "Один из трёх быстрых соусов",
+          recipe: "Тахини-лимон, арахисовый или чеснок-зелень\n(можно заморозить в ледяных формах по 2 ст.л.)"
+        }
+      ],
+      2: [
+        {
+          name: "Классический боул",
+          desc: "Сбалансированный, мягкие и контрастные цвета",
+          recipe: "Основа: коричневый рис\nРагу: томатное с линзой\nСвежесть: помидоры, красный лук, петрушка\nХруст: миндаль, семена подсолнуха\nСоус: тахини-лимон\n\nПрезентация: боул посередине, рагу в центре, свежесть по периметру, хруст щепоткой сверху, соус лигатурой вокруг"
+        },
+        {
+          name: "Средиземноморский боул",
+          desc: "Тёплые, солнечные цвета, средиземноморский профиль",
+          recipe: "Основа: киноа\nРагу: баклажан-нут\nСвежесть: томаты-черри, огурец, красный лук, базилик\nХруст: кедровые орешки, оливки нарезанные\nСоус: лимонное масло с чесноком\n\nПрезентация: киноа слоем, баклажан-нут посередине, зелень и овощи вокруг, оливки акцентом"
+        },
+        {
+          name: "Азиатский боул",
+          desc: "Яркий, со специями, свежей зеленью и кислотой",
+          recipe: "Основа: липкий рис\nРагу: белая фасоль-кремовое (с лаймом и имбирём)\nСвежесть: огурец, красный лук, кинза, шпинат\nХруст: кешью, семена кунжута\nСоус: арахисовый с лаймом\n\nПрезентация: рис слоем, рагу холмиком, свежесть веером, кешью поверх, соус спираль"
+        }
+      ],
+      3: [
+        {
+          name: "Тахини-лимон",
+          desc: "Классический, подходит для всех боулов",
+          recipe: "• 3 ст.л. тахини\n• 2 ст.л. лимонного сока\n• 1 зубчик чеснока\n• 2-3 ст.л. воды\n• Соль, чёрный перец\n\nПриготовление (10 мин):\n1. Смешать тахини с лимонным соком\n2. Добавить раздавленный чеснок\n3. Постепенно добавлять воду\n4. Сезонить солью и перцем\n5. Разлить в ледяные формы и заморозить"
+        },
+        {
+          name: "Арахисовый соус",
+          desc: "Сытный, для азиатских боулов",
+          recipe: "• 3 ст.л. арахисовой пасты\n• 1 ст.л. соевого соуса\n• 1 ст.л. рисового уксуса\n• 1 ст.л. кленового сиропа\n• 1/2 ч.л. имбиря\n• 1 зубчик чеснока\n• 2-3 ст.л. воды\n\nПриготовление (10 мин):\n1. Смешать ингредиенты\n2. Добавить имбирь и чеснок\n3. Разбавить водой\n4. Разлить в формы и заморозить"
+        },
+        {
+          name: "Чеснок-зелень",
+          desc: "Лёгкий, для овощных боулов",
+          recipe: "• 1/2 стакана свежей петрушки\n• 3 зубчика чеснока\n• 1/4 стакана оливкового масла\n• 2 ст.л. лимонного сока\n• Соль, перец\n\nПриготовление (8 мин):\n1. Нарезать зелень\n2. Поместить в блендер\n3. Добавить масло, лимонный сок\n4. Взбить до кремообразной консистенции\n5. Разлить в формы и заморозить"
+        }
+      ],
+      4: [
+        { name: "Боул классический", desc: "Зерновая база + рагу + топпинги + соус (базовый формат)" },
+        { name: "Паста", desc: "Рагу как пастный соус, макароны + рагу + пармезан/пищевые дрожжи" },
+        { name: "Суп", desc: "Рагу + овощной бульон (2:1), подогреть, подать с хлебом" },
+        { name: "Тако/обёртка", desc: "Рагу на листьях капусты или тортильи, свежие овощи, соус" },
+        { name: "Сэндвич", desc: "Рагу + авокадо + помидоры + зелень на цельнозерновом хлебе" },
+        { name: "Салат-обёд", desc: "Микс листовой зелени + рагу (как топпинг) + ломтики томатов + орехи" },
+        { name: "Запечённое", desc: "Рагу в кокотнице, покрытое хлебной крошкой и сыром, в духовке 20 мин" },
+        { name: "Крем-вариант", desc: "Рагу + растительные сливки + специи, более мягкий вкус" },
+        { name: "Пицца-начинка", desc: "Рагу на тесте + овощи + веган-сыр, запечь" },
+        { name: "Плов/ризотто", desc: "Рис + рагу, смешать, варить на медленном огне 5 мин" }
+      ],
+      5: [
+        { name: "Понедельник", desc: "Классический боул с томатным рагу (лёгкий старт)" },
+        { name: "Вторник", desc: "Паста с баклажан-нутом (разнообразие от боула)" },
+        { name: "Среда", desc: "Суп из белой фасоли-кремового (тёплое, комфортное)" },
+        { name: "Четверг", desc: "Тако с томатным рагу (что-то необычное)" },
+        { name: "Пятница", desc: "Боул средиземноморский (вечеринка вкусов)" },
+        { name: "Суббота", desc: "Запечённое блюдо с белой фасолью (выходной)" },
+        { name: "Воскресенье", desc: "Плейтинг-тренировка и готовка на неделю" }
+      ]
+    };
+
+    const checklistData = {
+      0: {
+        title: "Чек-лист покупок",
+        items: ["Лук (3-4 шт)", "Чеснок (1 головка)", "Морковь (3-4 шт)", "Сельдерей (1 пучок)", "Помидоры свежие (6-8 шт)", "Баклажан (2 шт)", "Грибы шампиньоны (300g)", "Листовая зелень (микс)", "Петрушка свежая (пучок)", "Кинза свежая (пучок)", "Коричневый рис (500g)", "Киноа (300g)", "Гречка (300g)", "Красная чечевица (250g)", "Нут консервированный (2 банки)", "Белая фасоль консервированная (2 банки)", "Томаты консервированные (2 банки)", "Томатная паста (1 банка)"]
+      },
+      1: {
+        title: "Оборудование",
+        items: ["🔴 ОБЯЗАТЕЛЬНО: Большая кастрюля (3+ л)", "🔴 ОБЯЗАТЕЛЬНО: 2-3 кастрюли среднего размера", "🔴 ОБЯЗАТЕЛЬНО: Острый нож поварской", "🔴 ОБЯЗАТЕЛЬНО: Разделочная доска", "🔴 ОБЯЗАТЕЛЬНО: Контейнеры герметичные (10-15 шт)", "🟡 ОЧЕНЬ ПОЛЕЗНО: Ледяные формы для соусов", "🟡 ОЧЕНЬ ПОЛЕЗНО: Сито для промывки круп", "🟡 ОЧЕНЬ ПОЛЕЗНО: Овощечистка", "🟢 ПРИЯТНО: Блендер для соусов", "🟢 ПРИЯТНО: Этикетки и маркер"]
+      },
+      2: {
+        title: "График на воскресенье",
+        items: ["12:00 – СТАРТ: варка 3 зерновых основ одновременно", "12:10 – Нарезать овощи для рагу", "12:15 – Обжарить лук/чеснок/морковь/сельдерей в трёх кастрюлях", "12:25 – Добавить томатную пасту, специи", "12:30 – Добавить основные компоненты и томаты", "12:35 – Закрыть крышками, варить 20-25 минут", "13:00 – Проверить рагу, досолить, поперчить", "13:15 – Начать готовить соусы", "13:30 – Охладить зёрна и рагу", "14:00 – Расфасовать в контейнеры, подписать дату"]
+      },
+      3: {
+        title: "Ежедневная сборка",
+        items: ["1. РАЗМОРОЗИТЬ (ночью): контейнер с рагу", "2. РАЗМОРОЗИТЬ (заранее): соус в ледяной форме", "3. ВАРИТЬ/РАЗОГРЕТЬ (3-4 мин): зерновую основу", "4. СЛОЖИТЬ СЛОЙ 1: Горячую основу в миску", "5. РАЗОГРЕТЬ (2-3 мин): Рагу на плите", "6. СЛОЖИТЬ СЛОЙ 2: Горячее рагу поверх", "7. ДОБАВИТЬ СЛОЙ 3: Свежие овощи вокруг", "8. ДОБАВИТЬ СЛОЙ 4: Хруст щепоткой сверху", "9. ПОЛИТЬ СЛОЙ 5: Соус сверху или вокруг", "10. ПОДАТЬ: съесть сразу, пока горячее"]
+      },
+      4: {
+        title: "Контроль качества",
+        items: ["РАГУ: хранится 3 месяца в морозилке, 4-5 дней в холодильнике", "ПРИЗНАКИ ПОРЧИ: странный запах, плесень, слизь", "ЗЁРНА ВАРЁНЫЕ: 5-7 дней в холодильнике, 1 месяц в морозилке", "СОУСЫ в формах: 2-3 месяца в морозилке", "СВЕЖИЕ ОВОЩИ: 2-3 дня максимум в холодильнике", "ЕСЛИ РАГУ ЗАКОНЧИЛОСЬ: купить консервированное", "ЕСЛИ ЗАБЫЛ РАЗМОРОЗИТЬ: 5 мин в микроволне на 50% мощности", "ЕСЛИ НЕ ВКУСНО: добавить соль, перец, лимон, специи"]
+      },
+      5: {
+        title: "Система ротации 3 месяца",
+        items: ["МЕСЯЦ 1 (Недели 1-4): ТОМАТНОЕ ЛЁГКОЕ", "  Рецепт: томатное с линзой и грибами", "  Вкусовой профиль: кислое, лёгкое, травяное", "  Рекомендуемые боулы: классический, салат-боул", "", "МЕСЯЦ 2 (Недели 5-8): БАКЛАЖАН СРЕДИЗЕМНОМОРСКОЕ", "  Рецепт: баклажан-нут с паприкой", "  Вкусовой профиль: пряное, копчёное", "  Рекомендуемые боулы: средиземноморский, запечённое", "", "МЕСЯЦ 3 (Недели 9-12): БЕЛАЯ ФАСОЛЬ КРЕМОВОЕ", "  Рецепт: белая фасоль с растительными сливками", "  Вкусовой профиль: мягкое, кремовое, комфортное", "  Рекомендуемые боулы: азиатский, ризотто"]
+      }
+    };
+
+    const casesData = {
+      0: [
+        { name: "Veecoco", desc: "Яркие, креативные боулы и салаты, много пошаговых видео.", link: "https://www.youtube.com/@veecoco" },
+        { name: "Love & Lemons", desc: "Классические, проверенные рецепты боулов. Ориентир на вкус и эстетику.", link: "https://www.loveandlemons.com/" },
+        { name: "It Doesn't Taste Like Chicken", desc: "Фокус на сытность и белок в веганских блюдах.", link: "https://www.youtube.com/@ItDoesntTasteLikeChicken" },
+        { name: "Oh My Veggies", desc: "Рецепты с овощами, яркие идеи. Шефские трюки и плейтинг.", link: "https://www.youtube.com/@OhMyVeggies" },
+        { name: "Sedona Vegan", desc: "Изысканные веган-рецепты, рестораны-уровень.", link: "https://www.youtube.com/@SedonaVegan" },
+        { name: "Rainbow Plant Life", desc: "Разнообразие, от простого до сложного.", link: "https://www.youtube.com/@RainbowPlantLife" }
+      ],
+      1: [
+        { name: "Понедельник: гостей 4 человека", desc: "Нужно 8 порций. Боул × 4, паста × 4. Из замороженного: 2 контейнера рагу, 2 типа зёрен. Работает за 15 мин." },
+        { name: "Вторник: ребёнок 7 лет", desc: "Нужно нежное, без острого. Классический боул. Ребёнок выбирает топпинги — интерактивно." },
+        { name: "Среда: работа до 8 вечера", desc: "Утром: быстрый боул. Вечером: суп из рагу (1 контейнер + 300ml бульона + сливки). Разогрев 5 мин." },
+        { name: "Четверг: праздник 15 человек", desc: "15 боулов: основу варишь утром, рагу все три типа, соусы все три. Гости собирают сами." },
+        { name: "Пятница: свежего нет", desc: "Всё в морозилке. Рагу + замороженные овощи (добавить сырыми). Соус кубик." },
+        { name: "Выходной: плейтинг-тренировка", desc: "Время и вдохновение. Готовишь идеальный боул, фотографируешь, планируешь следующие." }
+      ],
+      2: [
+        { name: "Неделя 1: Томатное", desc: "ПН: классический боул, ВТ: паста, СР: боул, ЧТ: суп, ПТ: тако, СБ: салат" },
+        { name: "Неделя 2: Вариации томатного", desc: "ПН: запечённое, ВТ: боул, СР: сэндвич, ЧТ: паста, ПТ: боул, СБ: плов" },
+        { name: "Неделя 3: Баклажан-нут", desc: "ПН: средиземноморский боул, ВТ: запечённое, СР: боул, ЧТ: паста, ПТ: боул, СБ: пицца" },
+        { name: "Неделя 4: Белая фасоль", desc: "ПН: суп-крем, ВТ: боул азиатский, СР: боул, ЧТ: ризотто, ПТ: боул, СБ: салат" }
+      ],
+      3: [
+        "1️⃣ ТЕКСТУРНЫЙ КОНТРАСТ: горячее + холодное, мягкое + хрустящее, кремовое + кислое",
+        "2️⃣ ЗАМОРАЖИВАНИЕ СОУСОВ: беру как кубик льда, кладу на горячий боул",
+        "3️⃣ НАДПИСИ НА КОНТЕЙНЕРАХ: дата + тип рагу + срок",
+        "4️⃣ РАБОТА С МИКРОВОЛНОЙ: 50% мощности, 2-3 мин для рагу",
+        "5️⃣ КРАСИВЫЕ БОУЛЫ вдохновляют: вид хороший = ем с удовольствием",
+        "6️⃣ ХРАНЕНИЕ СВЕЖИХ ОВОЩЕЙ: купить 2-3 дня, нарезать в начале недели",
+        "7️⃣ СОУСЫ ВСЕ ТРИ СРАЗУ: если готовить, то быстро три штуки",
+        "8️⃣ ЭМОЦИОНАЛЬНАЯ ПОДГОТОВКА: если не хочу — ем из старых запасов"
+      ],
+      4: [
+        "НЕДЕЛЯ 1 – НАЧАЛО",
+        "  ✓ Готовил ли я в воскресенье?",
+        "  ✓ Собрал ли я хотя бы 3 боула?",
+        "  ✓ Было ли вкусно?",
+        "  ✓ Быстро ли? (менее 15 мин)",
+        "",
+        "НЕДЕЛЯ 2-3 – АДАПТАЦИЯ",
+        "  ✓ Собирал ли боулы ежедневно?",
+        "  ✓ Вариировал ли я формы (боул vs паста)?",
+        "  ✓ Контейнеры пустеют к пятнице?",
+        "  ✓ Остаток едим до воскресенья?",
+        "",
+        "МЕСЯЦ 2 – СТАБИЛИЗАЦИЯ",
+        "  ✓ Готовлю каждое воскресенье?",
+        "  ✓ Морозилка всегда с запасом?",
+        "  ✓ Едим в работу / учёбу?",
+        "  ✓ Друзья просят рецепты?",
+        "",
+        "МЕСЯЦ 3 – МАСТЕРСТВО",
+        "  ✓ Экспериментирую с новыми рецептами?",
+        "  ✓ Плейтинг стал красивее?",
+        "  ✓ Морозилка организована?",
+        "  ✓ Рекомендую системе друзьям?"
+      ],
+      5: [
+        "📋 ПАМЯТКА НА ХОЛОДИЛЬНИК для партнёра:",
+        "  1. В морозилке контейнеры с рагу (3 типа)",
+        "  2. В холодильнике варёные зёрна",
+        "  3. Микроволна: рагу 2-3 мин (50%), зёрна 2-3 мин (100%)",
+        "  4. Слойте: зёрна → рагу → свежесть → соус",
+        "  5. Орехи/семена в баночке на столе",
+        "  6. Если спешите — просто рагу на хлеб",
+        "",
+        "📋 ПАМЯТКА ДЛЯ ГОСТЕЙ:",
+        "  🎉 На вечеринке:",
+        "  • Каждый сам собирает свой боул",
+        "  • На столе: зёрна, рагу, овощи, соусы, орехи",
+        "  • Алгоритм: основа → рагу → свежесть → хруст → соус",
+        "  • Результат: красиво, вкусно, все довольны"
+      ]
+    };
+
+    const recipeData = [
+      { title: "Vegan Buddha Bowl – 'Green' Bowl", desc: "Тёплый зелёный боул на основе киноа с брокколи, цукини, нутом, эдамаме и зеленью под терияки-соусом.", ingredients: "киноа, брокколи, цукини, нут, эдамаме, листовая зелень, кунжут, терияки", link: "https://www.youtube.com/watch?v=qBiRO8QIkRU" },
+      { title: "My Favorite Buddha Bowl", desc: "Сытный боул: коричневый рис, запечённый батат и брокколи, маринованный тофу и арахисовый соус.", ingredients: "рис, батат, брокколи, тофу, арахисовая паста, капуста, авокадо", link: "https://www.noracooks.com/vegan-buddha-bowl/" },
+      { title: "Epic Buddha Bowl (5 recipes)", desc: "Большой боул из пяти компонентов: хумус, киноа-табуле, батат, тушёная чечевица и тахини-соус.", ingredients: "нут, тахини, киноа, помидоры, огурец, батат, чечевица, зелень, лимон", link: "https://www.youtube.com/watch?v=w9mGmC_hDH0" },
+      { title: "Best Buddha Bowl – Love & Lemons", desc: "Яркий боул с бататом, редисом, морковью, капустой, кейлом и рисом под куркуминовый тахини-соус.", ingredients: "батат, редис, морковь, капуста, кейл, рис/киноа, тахини, лимон", link: "https://www.loveandlemons.com/buddha-bowl-recipe/" },
+      { title: "31+ Buddha Bowl Recipes", desc: "Подборка разных боулов: зерновая база, бобовые/тофу, много свежих овощей и соусы.", ingredients: "рис/киноа, нут, фасоль, тофу, листовые, корнеплоды, орехи, семена", link: "https://www.feastingathome.com/vegan-buddha-bowls/" },
+      { title: "Creamy Vegan Lentil Soup", desc: "Классический крем-суп: красная/коричневая чечевица, морковь, сельдерей, лук, томаты и сливки.", ingredients: "чечевица, лук, морковь, сельдерей, томаты/паста, бульон, растительные сливки", link: "https://www.youtube.com/results?search_query=creamy+vegan+lentil+soup" },
+      { title: "Mediterranean Chickpea Salad", desc: "Средиземноморский салат с нутом, огурцом, помидорами, красным луком и лимонно-оливковым соусом.", ingredients: "нут, огурец, помидоры, красный лук, петрушка/кинза, лимон, оливковое масло", link: "https://www.youtube.com/results?search_query=mediterranean+chickpea+salad+vegan" },
+      { title: "Vegetarian Baked Eggplant with Tomato", desc: "Запечённый баклажан с томатным соусом и сыром/моцареллой до золотистой корочки.", ingredients: "баклажан, томаты/соус, сыр, чеснок, травы", link: "https://www.youtube.com/results?search_query=vegetarian+baked+eggplant+tomato" },
+      { title: "Easy Vegan One-Pot Pasta", desc: "Одно-кастрюльная паста: макароны, томаты, лук, чеснок, шпинат и растительные сливки.", ingredients: "паста, помидоры/пюре, лук, чеснок, шпинат, растительные сливки, базилик", link: "https://www.youtube.com/results?search_query=easy+vegan+one+pot+pasta" },
+      { title: "Creamy Broccoli Cheddar Soup", desc: "Крем-суп из брокколи с картофелем, луком и сливочно-сырной базой.", ingredients: "брокколи, картофель, лук, сливки/молоко, сыр чеддер", link: "https://www.youtube.com/results?search_query=creamy+broccoli+cheddar+soup" }
+    ];
+
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+      event.target.classList.add('active');
+    }
+
+    function showDetail(page, index) {
+      const listDiv = document.getElementById(`page${page}-list`);
+      const detailDiv = document.getElementById(`page${page}-detail`);
+      const data = page === 1 ? guideData[index] : page === 2 ? checklistData[index] : casesData[index];
+      
+      if (!data) return;
+      
+      let html = `<button class="back-btn" onclick="backToList(${page})">← Вернуться</button><div class="detail-content"><h2>${data.title || ''}</h2>`;
+      
+      if (Array.isArray(data)) {
+        data.forEach(item => {
+          if (typeof item === 'string') {
+            html += `<p style="white-space: pre-line; font-size: 13px; color: #666; line-height: 1.6; margin-bottom: 12px;">${item}</p>`;
+          } else {
+            html += `<div class="detail-item"><h3>${item.name}</h3><p>${item.desc}</p>`;
+            if (item.recipe) html += `<div class="recipe-text">${item.recipe}</div>`;
+            html += `</div>`;
+          }
+        });
+      } else {
+        data.items.forEach(item => {
+          html += `<div class="detail-item"><input type="checkbox" style="margin-right: 8px;"> ${item}</div>`;
+        });
+      }
+      
+      html += `</div>`;
+      detailDiv.innerHTML = html;
+      
+      listDiv.style.display = 'none';
+      detailDiv.style.display = 'block';
+    }
+
+    function backToList(page) {
+      document.getElementById(`page${page}-list`).style.display = 'grid';
+      document.getElementById(`page${page}-detail`).style.display = 'none';
+    }
+
+    function showRecipe(idx) {
+      const recipe = recipeData[idx];
+      const html = `
+        <button class="back-btn" onclick="backToRecipes()">← Вернуться</button>
+        <div class="detail-content">
+          <h2>${recipe.title}</h2>
+          <p><strong>Описание:</strong> ${recipe.desc}</p>
+          <p><strong>Ключевые продукты:</strong></p>
+          <p style="font-size: 13px; color: #666; line-height: 1.6;">${recipe.ingredients}</p>
+          <p style="margin-top: 16px;">
+            <a href="${recipe.link}" target="_blank" style="color: #0070f3; text-decoration: none;">→ Смотреть видео/рецепт</a>
+          </p>
+        </div>
+      `;
+      
+      document.getElementById('recipes-list-view').style.display = 'none';
+      document.getElementById('page5-detail').innerHTML = html;
+      document.getElementById('page5-detail').style.display = 'block';
+    }
+
+    function backToRecipes() {
+      document.getElementById('recipes-list-view').style.display = '';
+      document.getElementById('page5-detail').style.display = 'none';
+    }
+
+    let selectedAcid = '', selectedFat = '', selectedFlavor = '';
+
+    function selectAcid(btn) {
+      document.querySelectorAll('#page4 .sauce-btn').forEach((b, i) => { if (i < 6) b.classList.remove('selected'); });
+      btn.classList.add('selected');
+      selectedAcid = btn.textContent;
+      updateSauce();
+    }
+
+    function selectFat(btn) {
+      document.querySelectorAll('#page4 .sauce-btn').forEach((b, i) => { if (i >= 6 && i < 12) b.classList.remove('selected'); });
+      btn.classList.add('selected');
+      selectedFat = btn.textContent;
+      updateSauce();
+    }
+
+    function selectFlavor(btn) {
+      document.querySelectorAll('#page4 .sauce-btn').forEach((b, i) => { if (i >= 12) b.classList.remove('selected'); });
+      btn.classList.add('selected');
+      selectedFlavor = btn.textContent;
+      updateSauce();
+    }
+
+    function updateSauce() {
+      if (selectedAcid && selectedFat && selectedFlavor) {
+        document.getElementById('sauce-text').textContent = `${selectedAcid} + ${selectedFat} + ${selectedFlavor}`;
+        document.getElementById('sauce-result').style.display = 'block';
+      }
+    }
+  </script>
+</body>
+</html>
